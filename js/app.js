@@ -474,6 +474,7 @@ async function processItem(item, gen) {
 }
 
 function addFiles(list) {
+  if (document.documentElement.classList.contains('locked')) return;
   const files = [...list].filter((f) => f && f.size > 0);
   if (!files.length) return;
   for (const file of files) {

@@ -23,11 +23,34 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>try{if(sessionStorage.getItem("app-desbloqueada")!=="1")document.documentElement.classList.add("locked")}catch(e){document.documentElement.classList.add("locked")}</script>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/lock.js" defer></script>
   <script type="module" src="js/app.js"></script>
 </head>
 
 <body>
+  <div class="lock" id="lock" role="dialog" aria-modal="true" aria-label="Introduce el código">
+    <div class="lock-inner">
+      <img class="lock-logo" src="logo.png" alt="" width="64" height="64">
+      <p class="lock-title" aria-live="polite">Introduce el código</p>
+      <div class="lock-dots" aria-hidden="true"><span class="lock-dot"></span><span class="lock-dot"></span><span class="lock-dot"></span><span class="lock-dot"></span></div>
+      <div class="lock-pad">
+          <button type="button" class="lock-key" data-key="1"><span class="n">1</span><span class="l">&nbsp;</span></button>
+          <button type="button" class="lock-key" data-key="2"><span class="n">2</span><span class="l">ABC</span></button>
+          <button type="button" class="lock-key" data-key="3"><span class="n">3</span><span class="l">DEF</span></button>
+          <button type="button" class="lock-key" data-key="4"><span class="n">4</span><span class="l">GHI</span></button>
+          <button type="button" class="lock-key" data-key="5"><span class="n">5</span><span class="l">JKL</span></button>
+          <button type="button" class="lock-key" data-key="6"><span class="n">6</span><span class="l">MNO</span></button>
+          <button type="button" class="lock-key" data-key="7"><span class="n">7</span><span class="l">PQRS</span></button>
+          <button type="button" class="lock-key" data-key="8"><span class="n">8</span><span class="l">TUV</span></button>
+          <button type="button" class="lock-key" data-key="9"><span class="n">9</span><span class="l">WXYZ</span></button>
+          <span></span>
+          <button type="button" class="lock-key" data-key="0"><span class="n">0</span><span class="l">+</span></button>
+          <button type="button" class="lock-del" id="lock-delete"></button>
+      </div>
+    </div>
+  </div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4m8-4v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
