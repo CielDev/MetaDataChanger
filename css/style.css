@@ -116,7 +116,7 @@ select {
 }
 
 .brand img {
-  border-radius: 9px;
+  border-radius: 50%;
 }
 
 .privacy-pill {
