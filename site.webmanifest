@@ -1,0 +1,14 @@
+{
+  "short_name": "MetaData",
+  "name": "MetaDataChanger",
+  "description": "Change photo & video metadata privately in your browser.",
+  "icons": [
+    { "src": "icon.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "icon.svg", "type": "image/svg+xml", "sizes": "any" }
+  ],
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#5b5bf6"
+}

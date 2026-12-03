@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>MetaDataChanger</title>
+  <meta name="description" content="Change the date, location and camera of your photos and videos right in your browser. Private: nothing is uploaded.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
+
+  <meta property="og:title" content="MetaDataChanger">
+  <meta property="og:description" content="Change photo & video metadata (date, location, device) privately in your browser.">
+  <meta property="og:type" content="website">
+
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4m8-4v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12m0-12L8 7m4-4 4 4M6 11H5a1 1 0 0 0-1 1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m0 0-5-5m5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5.5" width="13" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m16 10.5 5-3v9l-5-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v5.5m0 3.2v.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" fill="currentColor"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="MetaDataChanger home">
+      <img src="icon.svg" alt="" width="30" height="30">
+      <span>MetaDataChanger</span>
+    </a>
+    <span class="privacy-pill"><svg><use href="#i-shield"/></svg><span>Private — nothing is uploaded</span></span>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <h1>Change photo &amp; video metadata <span class="grad">in seconds</span></h1>
+      <p>Set the date, location and camera of your files right in your browser, then download them straight away. Works with JPEG, HEIC, PNG, WebP, MOV and MP4.</p>
+    </section>
+
+    <div class="layout">
+      <section class="area-drop">
+        <label class="dropzone" id="dropzone" tabindex="0">
+          <input id="file-input" type="file" multiple accept="image/*,video/*,.heic,.heif,.avif,.mov,.mp4,.m4v,.3gp">
+          <span class="drop-icon"><svg><use href="#i-upload"/></svg></span>
+          <span class="drop-title">Drop photos &amp; videos here</span>
+          <span class="drop-sub">or <span class="link">tap to choose files</span> · you can add several at once</span>
+        </label>
+      </section>
+
+      <section class="area-files" id="files-area" hidden>
+        <div class="files-toolbar" id="toolbar">
+          <div class="files-count" id="files-count" aria-live="polite"></div>
+          <div class="toolbar-actions">
+            <button class="btn ghost" id="clear-all" type="button">Clear</button>
+            <button class="btn ghost only-phone" id="to-settings" type="button">Settings</button>
+            <button class="btn secondary" id="share-all" type="button" hidden><svg><use href="#i-share"/></svg><span>Save / Share</span></button>
+            <button class="btn primary" id="download-all" type="button" disabled><svg><use href="#i-download"/></svg><span>Download all</span></button>
+          </div>
+        </div>
+        <ul class="files" id="files"></ul>
+      </section>
+
+      <aside class="area-settings panel" id="settings" aria-label="Settings">
+        <div class="panel-head">
+          <h2>New metadata</h2>
+          <button class="btn ghost small" id="reset" type="button" title="Reset to defaults"><svg><use href="#i-reset"/></svg><span>Reset</span></button>
+        </div>
+
+        <fieldset class="group">
+          <legend><span class="g-icon"><svg><use href="#i-calendar"/></svg></span>Date &amp; time</legend>
+          <div class="segmented" role="radiogroup" aria-label="Date mode">
+            <label><input type="radio" name="dateMode" value="shift" checked><span>Shift original</span></label>
+            <label><input type="radio" name="dateMode" value="exact"><span>Exact date</span></label>
+          </div>
+          <div id="shift-fields" class="shift-row">
+            <label class="mini"><input id="shift-days" type="number" inputmode="numeric" min="0" max="36500" value="2"><span>days</span></label>
+            <label class="mini"><input id="shift-hours" type="number" inputmode="numeric" min="0" max="23" value="0"><span>hours</span></label>
+            <label class="mini"><input id="shift-minutes" type="number" inputmode="numeric" min="0" max="59" value="0"><span>min</span></label>
+            <label class="mini select-mini"><select id="shift-dir" aria-label="Direction"><option value="-1" selected>before</option><option value="1">after</option></select></label>
+          </div>
+          <p class="hint" id="shift-hint">Each file gets its own date: 2 days before the date it was taken.</p>
+          <div id="exact-fields" hidden>
+            <input id="exact-date" class="input" type="datetime-local" step="1" aria-label="Exact date and time">
+            <p class="hint">All files get this date and time.</p>
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend><span class="g-icon"><svg><use href="#i-pin"/></svg></span>Location</legend>
+          <select id="place" class="input" aria-label="Location"></select>
+          <div id="coords" class="two-col">
+            <label class="field"><span>Latitude</span><input id="lat" class="input" type="text" inputmode="text" autocomplete="off" spellcheck="false"></label>
+            <label class="field"><span>Longitude</span><input id="lon" class="input" type="text" inputmode="text" autocomplete="off" spellcheck="false"></label>
+          </div>
+          <label class="field" id="tz-field"><span>Time zone</span><select id="tz" class="input"></select></label>
+          <label class="switch" id="jitter-row"><input id="jitter" type="checkbox"><span class="track"></span><span>Vary spot slightly per file (≈ 500 m)</span></label>
+          <a class="map-link" id="map-link" href="#" target="_blank" rel="noopener">View on map ↗</a>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend><span class="g-icon"><svg><use href="#i-phone"/></svg></span>Device</legend>
+          <select id="device" class="input" aria-label="Device"></select>
+          <div class="two-col">
+            <label class="field"><span>Make</span><input id="make" class="input" type="text" autocomplete="off" spellcheck="false"></label>
+            <label class="field"><span>Model</span><input id="model" class="input" type="text" autocomplete="off" spellcheck="false"></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend><span class="g-icon"><svg><use href="#i-shield"/></svg></span>Privacy</legend>
+          <label class="switch"><input id="strip" type="checkbox" checked><span class="track"></span><span>Also clean old dates, places &amp; camera info from XMP, IPTC and comments</span></label>
+        </fieldset>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Your files never leave your device — all editing happens locally in your browser.</p>
+    <p class="small">Tip: photo apps read the date stored <em>inside</em> the file. Your computer may still show today as the file's "date modified" after downloading — that's normal.</p>
+  </footer>
+
+  <div class="drag-overlay" id="drag-overlay" aria-hidden="true"><div><svg><use href="#i-upload"/></svg><span>Drop to add files</span></div></div>
+
+  <dialog class="viewer" id="viewer">
+    <div class="viewer-bar">
+      <span id="viewer-title"></span>
+      <button class="icon-btn" id="viewer-close" type="button" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="viewer-body" id="viewer-body"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript><p class="noscript">Please enable JavaScript to use MetaDataChanger.</p></noscript>
+</body>
+
+</html>
