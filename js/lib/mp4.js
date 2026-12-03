@@ -143,8 +143,8 @@ export function summarizeMoov(u8) {
 async function readMoov(blob) {
   const { boxes, tailStart } = await scanTopLevel(blob);
   const moovBox = boxes.find((b) => b.type === 'moov');
-  if (!moovBox) throw new Error('This video has no "moov" header (it may be incomplete or still recording)');
-  if (moovBox.end - moovBox.start > 512 * 1024 * 1024) throw new Error('Video header is unexpectedly large');
+  if (!moovBox) throw new Error('Este vídeo no tiene cabecera "moov" (puede estar incompleto o grabándose todavía)');
+  if (moovBox.end - moovBox.start > 512 * 1024 * 1024) throw new Error('La cabecera del vídeo es demasiado grande');
   const moov = await readRange(blob, moovBox.start, moovBox.end);
   return { boxes, tailStart, moovBox, moov };
 }
@@ -208,13 +208,13 @@ function patchChunkOffsets(u8, box, remap) {
   const n = u32(out, d);
   const wide = box.type === 'co64';
   const step = wide ? 8 : 4;
-  if (d + 4 + n * step > out.length) throw new Error('Corrupt video (chunk offset table)');
+  if (d + 4 + n * step > out.length) throw new Error('Vídeo dañado (tabla de posiciones)');
   for (let i = 0; i < n; i++) {
     const p = d + 4 + i * step;
     if (wide) setU64(out, p, remap(u64(out, p)));
     else {
       const nv = remap(u32(out, p));
-      if (nv > 0xffffffff) throw new Error('Video too large to edit in place');
+      if (nv > 0xffffffff) throw new Error('El vídeo es demasiado grande para editarlo');
       setU32(out, p, nv);
     }
   }
@@ -381,7 +381,7 @@ export async function writeMp4(blob, p) {
     remap = makeRemap(segments);
     ctx.remap = remap;
     newMoov = rebuildBox(moov, root, ctx);
-    if (newMoov.length !== first.length) throw new Error('Internal error (moov size mismatch)');
+    if (newMoov.length !== first.length) throw new Error('Error interno (tamaño de moov distinto)');
   }
 
   const parts = [];

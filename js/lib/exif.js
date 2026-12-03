@@ -258,7 +258,7 @@ function encodeValue(type, value) {
           case T.SRATIONAL: dv.setInt32(o, v[0]); dv.setInt32(o + 4, v[1]); break;
           case T.FLOAT: dv.setFloat32(o, v); break;
           case T.DOUBLE: dv.setFloat64(o, v); break;
-          default: throw new Error(`Cannot encode EXIF type ${type}`);
+          default: throw new Error(`No se puede codificar el tipo EXIF ${type}`);
         }
       });
     }

@@ -24,15 +24,15 @@ const DEFAULTS = Object.freeze({
   minutes: 0,
   dir: -1,
   exact: null,
-  place: 'madrid',
-  lat: 40.416775,
-  lon: -3.70379,
-  alt: 657,
+  place: 'nicasio',
+  lat: 40.42995,
+  lon: -3.69845,
+  alt: 690,
   tz: 'Europe/Madrid',
-  jitter: false,
-  device: 'iphone12',
+  jitter: true,
+  device: 'iphone15pro',
   make: 'Apple',
-  model: 'iPhone 12',
+  model: 'iPhone 15 Pro',
   strip: true,
 });
 
@@ -102,7 +102,7 @@ function offsetLabel(min) {
 let dateFmt;
 function formatWall(wall) {
   if (!dateFmt) {
-    dateFmt = new Intl.DateTimeFormat(undefined, {
+    dateFmt = new Intl.DateTimeFormat('es-ES', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -124,7 +124,16 @@ function describeDate(d, tz) {
 
 function describePlace(lat, lon) {
   if (lat == null || lon == null) return null;
-  const p = PLACES.find((x) => x.lat != null && Math.abs(x.lat - lat) < 0.03 && Math.abs(x.lon - lon) < 0.03);
+  let p = null;
+  let best = 0.006; // ≈ 600 m
+  for (const x of PLACES) {
+    if (x.lat == null) continue;
+    const d = Math.hypot(x.lat - lat, x.lon - lon);
+    if (d < best) {
+      best = d;
+      p = x;
+    }
+  }
   const coords = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
   return p ? `${p.label.split(',')[0]} · ${coords}` : coords;
 }
@@ -137,8 +146,8 @@ function describeDevice(make, model) {
 
 function friendlyError(e) {
   const msg = (e && e.message) || String(e);
-  if (/NotReadable|could not be read|NotFound/i.test(msg)) return 'The file could not be read. Try adding it again.';
-  if (/out of memory|allocation/i.test(msg)) return 'Not enough memory to process this file on this device.';
+  if (/NotReadable|could not be read|NotFound/i.test(msg)) return 'No se ha podido leer el archivo. Prueba a añadirlo otra vez.';
+  if (/out of memory|allocation/i.test(msg)) return 'No hay memoria suficiente para procesar este archivo en este dispositivo.';
   return msg;
 }
 
@@ -213,12 +222,12 @@ function syncVisibility() {
     $('map-link').href = `https://www.openstreetmap.org/?mlat=${settings.lat}&mlon=${settings.lon}#map=14/${settings.lat}/${settings.lon}`;
   }
   const parts = [];
-  if (settings.days) parts.push(`${settings.days} day${settings.days === 1 ? '' : 's'}`);
-  if (settings.hours) parts.push(`${settings.hours} hour${settings.hours === 1 ? '' : 's'}`);
-  if (settings.minutes) parts.push(`${settings.minutes} minute${settings.minutes === 1 ? '' : 's'}`);
+  if (settings.days) parts.push(`${settings.days} día${settings.days === 1 ? '' : 's'}`);
+  if (settings.hours) parts.push(`${settings.hours} hora${settings.hours === 1 ? '' : 's'}`);
+  if (settings.minutes) parts.push(`${settings.minutes} minuto${settings.minutes === 1 ? '' : 's'}`);
   $('shift-hint').textContent = parts.length
-    ? `Each file gets its own date: ${parts.join(', ')} ${settings.dir < 0 ? 'before' : 'after'} the date it was taken.`
-    : 'Each file keeps its original date and time.';
+    ? `Cada archivo recibe su propia fecha: ${parts.join(', ').replace(/, ([^,]*)$/, ' y $1')} ${settings.dir < 0 ? 'antes' : 'después'} de cuando se hizo.`
+    : 'Cada archivo mantiene su fecha y hora originales.';
 }
 
 function intIn(el, min, max) {
@@ -359,7 +368,7 @@ function bindForm() {
     }
     writeForm();
     settingsChanged();
-    toast('Settings reset to defaults');
+    toast('Ajustes restablecidos');
   });
 }
 
@@ -383,15 +392,15 @@ function paramsFor(item) {
     wall = baseWall(item, tz) + settings.dir * delta;
   }
   wall = Math.floor(wall / 1000) * 1000;
-  if (!(wall >= MIN_WALL && wall <= MAX_WALL)) throw new Error('The new date is out of range (1971 – 2099). Adjust the date settings.');
+  if (!(wall >= MIN_WALL && wall <= MAX_WALL)) throw new Error('La nueva fecha está fuera de rango (1971 – 2099). Cambia los ajustes de fecha.');
 
   let location = null;
   if (settings.place !== 'none' && settings.lat != null && settings.lon != null) {
     location = { lat: settings.lat, lon: settings.lon, alt: settings.alt };
     if (settings.jitter) {
       const r = seededRandom(`${item.id}:loc`);
-      const dLat = (r() - 0.5) * 0.009;
-      const dLon = ((r() - 0.5) * 0.009) / Math.max(0.2, Math.cos((settings.lat * Math.PI) / 180));
+      const dLat = (r() - 0.5) * 0.0018;
+      const dLon = ((r() - 0.5) * 0.0018) / Math.max(0.2, Math.cos((settings.lat * Math.PI) / 180));
       location.lat = Math.max(-90, Math.min(90, +(settings.lat + dLat).toFixed(6)));
       location.lon = Math.max(-180, Math.min(180, +(settings.lon + dLon).toFixed(6)));
     }
@@ -422,7 +431,7 @@ async function analyze(item) {
   if (item.removed) return;
   try {
     const format = await detectFormat(item.file);
-    if (!format) throw new Error('This file type is not supported. Use JPEG, HEIC, PNG, WebP, MOV or MP4.');
+    if (!format) throw new Error('Este tipo de archivo no es compatible. Usa JPEG, HEIC, PNG, WebP, MOV o MP4.');
     item.summary = await readSummary(item.file, format);
     item.format = format;
     item.isVideo = isVideoFormat(format);
@@ -515,24 +524,24 @@ function removeItem(item) {
 // Cards
 
 function createCard(item) {
-  const thumb = h('button', { class: 'thumb', type: 'button', 'aria-label': `Preview ${item.file.name}` });
+  const thumb = h('button', { class: 'thumb', type: 'button', 'aria-label': `Ver ${item.file.name}` });
   thumb.addEventListener('click', () => openViewer(item));
   const name = h('span', { class: 'card-name', title: item.file.name, text: item.file.name });
   const tag = h('span', { class: 'tag', text: '…' });
-  const remove = h('button', { class: 'icon-btn', type: 'button', 'aria-label': `Remove ${item.file.name}`, title: 'Remove' }, icon('x'));
+  const remove = h('button', { class: 'icon-btn', type: 'button', 'aria-label': `Quitar ${item.file.name}`, title: 'Quitar' }, icon('x'));
   remove.addEventListener('click', () => removeItem(item));
   const status = h('div', { class: 'status' });
   const changes = h('dl', { class: 'changes' });
   const errorBox = h('p', { class: 'error-msg', hidden: true });
 
-  const download = h('button', { class: 'btn primary', type: 'button', disabled: true }, icon('download'), h('span', { text: 'Download' }));
+  const download = h('button', { class: 'btn primary', type: 'button', disabled: true }, icon('download'), h('span', { text: 'Descargar' }));
   download.addEventListener('click', () => downloadItem(item));
-  const share = h('button', { class: 'btn secondary', type: 'button', hidden: !canShareFiles() }, icon('share'), h('span', { text: 'Save / Share' }));
+  const share = h('button', { class: 'btn secondary', type: 'button', hidden: !canShareFiles() }, icon('share'), h('span', { text: 'Guardar / Compartir' }));
   share.addEventListener('click', () => shareItems([item]));
 
-  const overrideBtn = h('button', { class: 'text-btn', type: 'button', text: 'Custom date for this file' });
-  const overrideInput = h('input', { class: 'input', type: 'datetime-local', step: '1', 'aria-label': 'Custom date for this file' });
-  const overrideReset = h('button', { type: 'button', text: 'Use default' });
+  const overrideBtn = h('button', { class: 'text-btn', type: 'button', text: 'Otra fecha para este archivo' });
+  const overrideInput = h('input', { class: 'input', type: 'datetime-local', step: '1', 'aria-label': 'Otra fecha para este archivo' });
+  const overrideReset = h('button', { type: 'button', text: 'Usar la de por defecto' });
   const overrideBox = h('div', { class: 'override', hidden: true }, overrideInput, overrideReset);
   overrideBtn.addEventListener('click', () => {
     overrideBtn.hidden = true;
@@ -598,7 +607,7 @@ function renderThumb(item) {
 function row(label, oldText, newText) {
   const dd = h('dd');
   if (oldText !== undefined) {
-    dd.append(h('span', { class: oldText ? 'old' : 'old none', text: oldText || 'not set' }));
+    dd.append(h('span', { class: oldText ? 'old' : 'old none', text: oldText || 'sin datos' }));
     dd.append(icon('arrow', 'arrow'));
   }
   dd.append(h('span', { class: 'new', text: newText || '—' }));
@@ -617,13 +626,13 @@ function render(item, full = false) {
   u.status.textContent = '';
   u.status.className = 'status';
   if (item.status === 'reading' || item.status === 'working') {
-    u.status.append(h('span', { class: 'spinner' }), h('span', { text: item.status === 'reading' ? 'Reading…' : 'Updating…' }));
+    u.status.append(h('span', { class: 'spinner' }), h('span', { text: item.status === 'reading' ? 'Leyendo…' : 'Actualizando…' }));
   } else if (item.status === 'ready') {
     u.status.classList.add('ok');
-    u.status.append(icon('check'), h('span', { text: `Ready · ${formatBytes(item.result.blob.size)}` }));
+    u.status.append(icon('check'), h('span', { text: `Listo · ${formatBytes(item.result.blob.size)}` }));
   } else if (item.status === 'error') {
     u.status.classList.add('err');
-    u.status.append(icon('alert'), h('span', { text: 'Could not process' }));
+    u.status.append(icon('alert'), h('span', { text: 'No se ha podido procesar' }));
   }
 
   u.errorBox.hidden = item.status !== 'error';
@@ -644,15 +653,15 @@ function render(item, full = false) {
     }
     const o = item.status === 'ready' ? item.outSummary : null;
     const tz = settings.tz;
-    const oldDate = describeDate(s.date, tz) || `${describeDate({ utc: item.file.lastModified || Date.now() }, tz)} · file date`;
+    const oldDate = describeDate(s.date, tz) || `${describeDate({ utc: item.file.lastModified || Date.now() }, tz)} · fecha del archivo`;
     let newDate = null;
     if (o && o.date) newDate = describeDate(o.date, tz);
     else if (p) newDate = `${formatWall(p.wall)} (${offsetLabel(tzOffsetMinutes(wallToUtc(p.wall, tz), tz))})`;
-    u.changes.append(row('Date', oldDate, newDate));
+    u.changes.append(row('Fecha', oldDate, newDate));
     const newPlace = o ? describePlace(o.lat, o.lon) : p && p.location ? describePlace(p.location.lat, p.location.lon) : null;
-    u.changes.append(row('Place', describePlace(s.lat, s.lon), newPlace || 'Removed'));
+    u.changes.append(row('Lugar', describePlace(s.lat, s.lon), newPlace || 'Eliminado'));
     const newDev = o ? describeDevice(o.make, o.model) : p ? describeDevice(p.device.make, p.device.model) : null;
-    u.changes.append(row('Device', describeDevice(s.make, s.model), newDev || 'Removed'));
+    u.changes.append(row('Equipo', describeDevice(s.make, s.model), newDev || 'Eliminado'));
   }
   if (item.override != null && document.activeElement !== u.overrideInput) {
     u.overrideBox.hidden = false;
@@ -673,15 +682,15 @@ function updateToolbar() {
   const busy = items.filter((i) => i.status === 'reading' || i.status === 'working').length;
   const failed = items.filter((i) => i.status === 'error').length;
   const count = $('files-count');
-  count.textContent = `${items.length} file${items.length === 1 ? '' : 's'}`;
+  count.textContent = `${items.length} archivo${items.length === 1 ? '' : 's'}`;
   const sub = [];
-  if (busy) sub.push(`${busy} updating`);
-  if (ready.length) sub.push(`${ready.length} ready`);
-  if (failed) sub.push(`${failed} failed`);
+  if (busy) sub.push(`${busy} actualizando`);
+  if (ready.length) sub.push(`${ready.length} listo${ready.length === 1 ? '' : 's'}`);
+  if (failed) sub.push(`${failed} con error`);
   if (sub.length) count.append(h('small', { text: sub.join(' · ') }));
   const dl = $('download-all');
   dl.disabled = !ready.length || busy > 0;
-  dl.querySelector('span').textContent = ready.length > 1 ? `Download all (${ready.length})` : 'Download';
+  dl.querySelector('span').textContent = ready.length > 1 ? `Descargar todo (${ready.length})` : 'Descargar';
   const sh = $('share-all');
   sh.hidden = !canShareFiles();
   sh.disabled = !ready.length || busy > 0;
@@ -715,11 +724,11 @@ async function downloadAll() {
     const zip = await makeZip(
       ready.map((i) => ({ name: i.result.name, blob: i.result.blob, wall: i.result.wall })),
       (done, total) => {
-        label.textContent = `Zipping… ${total ? Math.round((done / total) * 100) : 100}%`;
+        label.textContent = `Creando ZIP… ${total ? Math.round((done / total) * 100) : 100}%`;
       },
     );
     triggerDownload(zip, 'MetaDataChanger.zip');
-    toast(`Downloading ${ready.length} files as ZIP`);
+    toast(`Descargando ${ready.length} archivos en un ZIP`);
   } catch (e) {
     toast(friendlyError(e));
   } finally {
@@ -750,7 +759,7 @@ async function shareItems(list) {
     await navigator.share({ files });
   } catch (e) {
     if (e && e.name === 'AbortError') return;
-    toast('Sharing is not available for these files — use Download instead');
+    toast('No se pueden compartir estos archivos: usa Descargar');
   }
 }
 
@@ -764,14 +773,14 @@ function openViewer(item) {
   const blob = item.result ? item.result.blob : item.file;
   if (item.outUrl == null && item.result) item.outUrl = URL.createObjectURL(item.result.blob);
   const url = item.result ? item.outUrl : item.srcUrl || (item.srcUrl = URL.createObjectURL(blob));
-  $('viewer-title').textContent = item.result ? `${item.result.name} — exported file` : item.file.name;
+  $('viewer-title').textContent = item.result ? `${item.result.name} (archivo exportado)` : item.file.name;
   const noPreview = () => {
     body.textContent = '';
     body.append(
       h(
         'div',
         { class: 'no-preview' },
-        h('p', { text: 'This browser can’t display this format, but your file is ready to download.' }),
+        h('p', { text: 'Este navegador no puede mostrar este formato, pero tu archivo está listo para descargar.' }),
       ),
     );
   };

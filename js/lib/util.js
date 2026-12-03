@@ -59,7 +59,7 @@ export function readUIntN(u8, o, bytes) {
   if (bytes === 2) return u16(u8, o);
   if (bytes === 4) return u32(u8, o);
   if (bytes === 8) return u64(u8, o);
-  throw new Error(`Unsupported integer size ${bytes}`);
+  throw new Error(`Tamaño de entero no compatible: ${bytes}`);
 }
 
 export function be16(n) {
@@ -78,7 +78,7 @@ export function beN(n, bytes) {
   if (bytes === 2) return be16(n);
   if (bytes === 4) return be32(n);
   if (bytes === 8) return be64(n);
-  throw new Error(`Unsupported integer size ${bytes}`);
+  throw new Error(`Tamaño de entero no compatible: ${bytes}`);
 }
 export function setU32(u8, o, n) {
   u8[o] = (n >>> 24) & 0xff;

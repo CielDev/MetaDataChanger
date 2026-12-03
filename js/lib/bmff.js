@@ -23,7 +23,7 @@ export function parseBoxes(u8, start, end, lenient = false) {
     }
     if (size < hdr || p + size > end) {
       if (lenient) break;
-      throw new Error(`Corrupt file (bad "${type}" box)`);
+      throw new Error(`Archivo dañado (caja "${type}" no válida)`);
     }
     boxes.push({ type, start: p, end: p + size, dataStart: p + hdr });
     p += size;
@@ -31,7 +31,7 @@ export function parseBoxes(u8, start, end, lenient = false) {
   if (p < end && !lenient) {
     // Some files have a few padding bytes at the end of a container.
     const rest = u8.subarray(p, end);
-    if (rest.some((b) => b !== 0)) throw new Error('Corrupt file (trailing data in box)');
+    if (rest.some((b) => b !== 0)) throw new Error('Archivo dañado (datos sobrantes en una caja)');
   }
   return { boxes, trailing: u8.subarray(p, end) };
 }
@@ -65,14 +65,14 @@ export async function scanTopLevel(blob) {
     let hdr = 8;
     let sizeZero = false;
     if (bsize === 1) {
-      if (h.length < 16) throw new Error('Corrupt file (truncated header)');
+      if (h.length < 16) throw new Error('Archivo dañado (cabecera incompleta)');
       bsize = u64(h, 8);
       hdr = 16;
     } else if (bsize === 0) {
       bsize = size - p;
       sizeZero = true;
     }
-    if (bsize < hdr) throw new Error(`Corrupt file (bad top-level "${type}" box)`);
+    if (bsize < hdr) throw new Error(`Archivo dañado (caja principal "${type}" no válida)`);
     if (p + bsize > size) {
       // Truncated final box: treat as extending to EOF (common with interrupted recordings).
       bsize = size - p;

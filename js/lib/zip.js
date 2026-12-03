@@ -48,7 +48,7 @@ export async function makeZip(entries, onProgress) {
   const central = [];
   let offset = 0;
   const total = entries.reduce((n, e) => n + e.blob.size, 0);
-  if (total + entries.length * 200 > 0xfffffff0) throw new Error('Too large for a ZIP — download files one by one');
+  if (total + entries.length * 200 > 0xfffffff0) throw new Error('Demasiado grande para un ZIP: descarga los archivos uno a uno');
   let done = 0;
   for (let i = 0; i < entries.length; i++) {
     const { blob, wall } = entries[i];

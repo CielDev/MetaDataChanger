@@ -29,13 +29,13 @@ export async function detectFormat(file) {
 export function formatLabel(format, file) {
   if (format === 'mp4') {
     const ext = (file.name.split('.').pop() || '').toUpperCase();
-    return ['MOV', 'MP4', 'M4V', '3GP'].includes(ext) ? ext : 'Video';
+    return ['MOV', 'MP4', 'M4V', '3GP'].includes(ext) ? ext : 'Vídeo';
   }
   if (format === 'heif') {
     const ext = (file.name.split('.').pop() || '').toUpperCase();
     return ['HEIC', 'HEIF', 'AVIF'].includes(ext) ? ext : 'HEIC';
   }
-  if (format === 'convert') return `${(file.type.split('/')[1] || 'image').toUpperCase()} → JPEG`;
+  if (format === 'convert') return `${(file.type.split('/')[1] || 'imagen').toUpperCase()} → JPEG`;
   return IMAGE[format]?.label || '';
 }
 
@@ -68,13 +68,13 @@ export async function readSummary(file, format) {
 
 async function convertToJpeg(file) {
   if (typeof createImageBitmap !== 'function' || typeof document === 'undefined') {
-    throw new Error('This image format is not supported');
+    throw new Error('Este formato de imagen no es compatible');
   }
   let bmp;
   try {
     bmp = await createImageBitmap(file);
   } catch {
-    throw new Error('Your browser cannot open this image format');
+    throw new Error('Tu navegador no puede abrir este formato de imagen');
   }
   const canvas = document.createElement('canvas');
   canvas.width = bmp.width;
@@ -86,7 +86,7 @@ async function convertToJpeg(file) {
   bmp.close?.();
   const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.95));
   canvas.width = canvas.height = 0;
-  if (!blob) throw new Error('Could not convert this image');
+  if (!blob) throw new Error('No se ha podido convertir esta imagen');
   return new Uint8Array(await blob.arrayBuffer());
 }
 
@@ -127,7 +127,7 @@ export async function writeMetadata(file, format, opts) {
     u8 = await readAll(file);
   }
   const f = IMAGE[fmt];
-  if (!f) throw new Error('Unsupported file type');
+  if (!f) throw new Error('Tipo de archivo no compatible');
   let orig = null;
   try {
     orig = f.read(u8);

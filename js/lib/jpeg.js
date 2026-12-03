@@ -12,14 +12,14 @@ export function isJpeg(u8) {
 }
 
 export function parseJpeg(u8) {
-  if (!isJpeg(u8)) throw new Error('Not a JPEG file');
+  if (!isJpeg(u8)) throw new Error('No es un archivo JPEG');
   const segments = [];
   let pos = 2;
   let scanStart = -1;
   let width = 0;
   let height = 0;
   while (pos < u8.length) {
-    if (u8[pos] !== 0xff) throw new Error('Corrupt JPEG (bad marker)');
+    if (u8[pos] !== 0xff) throw new Error('JPEG dañado (marcador no válido)');
     let m = pos + 1;
     while (m < u8.length && u8[m] === 0xff) m++;
     if (m >= u8.length) break;
@@ -34,9 +34,9 @@ export function parseJpeg(u8) {
       segments.push({ marker, start, dataStart: pos, end: pos });
       continue;
     }
-    if (pos + 2 > u8.length) throw new Error('Corrupt JPEG (truncated)');
+    if (pos + 2 > u8.length) throw new Error('JPEG dañado (archivo incompleto)');
     const len = (u8[pos] << 8) | u8[pos + 1];
-    if (len < 2 || pos + len > u8.length) throw new Error('Corrupt JPEG (bad segment length)');
+    if (len < 2 || pos + len > u8.length) throw new Error('JPEG dañado (longitud de segmento no válida)');
     const seg = { marker, start, dataStart: pos + 2, end: pos + len };
     if (marker === 0xda) {
       scanStart = start;
@@ -49,7 +49,7 @@ export function parseJpeg(u8) {
     segments.push(seg);
     pos = seg.end;
   }
-  if (scanStart < 0) throw new Error('Corrupt JPEG (no image data)');
+  if (scanStart < 0) throw new Error('JPEG dañado (sin datos de imagen)');
   return { segments, scanStart, width, height };
 }
 
@@ -102,7 +102,7 @@ function patchMpf(segBytes, delta) {
 export function writeJpeg(u8, tiff, { strip = true } = {}) {
   const { segments, scanStart } = parseJpeg(u8);
   const payload = withExifHeader(tiff);
-  if (payload.length + 2 > 0xffff) throw new Error('EXIF block too large');
+  if (payload.length + 2 > 0xffff) throw new Error('El bloque EXIF es demasiado grande');
   const exifSeg = new Uint8Array(payload.length + 4);
   exifSeg.set([0xff, 0xe1]);
   exifSeg.set(be16(payload.length + 2), 2);

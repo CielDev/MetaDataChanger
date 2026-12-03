@@ -11,19 +11,19 @@ export function isPng(u8) {
 }
 
 function parseChunks(u8) {
-  if (!isPng(u8)) throw new Error('Not a PNG file');
+  if (!isPng(u8)) throw new Error('No es un archivo PNG');
   const chunks = [];
   let pos = 8;
   while (pos + 12 <= u8.length) {
     const len = u32(u8, pos);
     const type = fourCC(u8, pos + 4);
     const end = pos + 12 + len;
-    if (end > u8.length) throw new Error('Corrupt PNG (truncated chunk)');
+    if (end > u8.length) throw new Error('PNG dañado (bloque incompleto)');
     chunks.push({ type, start: pos, dataStart: pos + 8, end: pos + 8 + len, chunkEnd: end });
     pos = end;
     if (type === 'IEND') break;
   }
-  if (!chunks.length || chunks[0].type !== 'IHDR') throw new Error('Corrupt PNG (no header)');
+  if (!chunks.length || chunks[0].type !== 'IHDR') throw new Error('PNG dañado (sin cabecera)');
   return chunks;
 }
 

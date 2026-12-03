@@ -12,7 +12,7 @@ export function isWebp(u8) {
 }
 
 function parseChunks(u8) {
-  if (!isWebp(u8)) throw new Error('Not a WebP file');
+  if (!isWebp(u8)) throw new Error('No es un archivo WebP');
   const riffEnd = Math.min(u8.length, 8 + le32(u8, 4));
   const chunks = [];
   let pos = 12;
@@ -20,12 +20,12 @@ function parseChunks(u8) {
     const type = fourCC(u8, pos);
     const size = le32(u8, pos + 4);
     const dataEnd = pos + 8 + size;
-    if (dataEnd > u8.length) throw new Error('Corrupt WebP (truncated chunk)');
+    if (dataEnd > u8.length) throw new Error('WebP dañado (bloque incompleto)');
     const end = Math.min(u8.length, dataEnd + (size & 1));
     chunks.push({ type, start: pos, dataStart: pos + 8, dataEnd, end });
     pos = end;
   }
-  if (!chunks.length) throw new Error('Corrupt WebP (no chunks)');
+  if (!chunks.length) throw new Error('WebP dañado (sin bloques)');
   return chunks;
 }
 
@@ -86,7 +86,7 @@ export function writeWebp(u8, tiff, { strip = true } = {}) {
   }
   if (!vp8x) {
     const { width, height, alpha } = dims(u8, chunks);
-    if (!width || !height) throw new Error('Corrupt WebP (unknown size)');
+    if (!width || !height) throw new Error('WebP dañado (tamaño desconocido)');
     const data = new Uint8Array(10);
     data[0] = alpha ? 0x10 : 0;
     const w = width - 1;

@@ -29,7 +29,7 @@ export function isHeif(u8) {
 function parseMeta(u8) {
   const top = parseBoxes(u8, 0, u8.length, true).boxes;
   const meta = findBox(top, 'meta');
-  if (!meta) throw new Error('Corrupt HEIF (no meta box)');
+  if (!meta) throw new Error('HEIC dañado (falta la caja meta)');
   const children = parseBoxes(u8, meta.dataStart + 4, meta.end, true);
   const get = (t) => findBox(children.boxes, t);
 
@@ -38,7 +38,7 @@ function parseMeta(u8) {
   if (pitmBox) primary = u8[pitmBox.dataStart] === 0 ? u16(u8, pitmBox.dataStart + 4) : u32(u8, pitmBox.dataStart + 4);
 
   const iinfBox = get('iinf');
-  if (!iinfBox) throw new Error('Corrupt HEIF (no iinf box)');
+  if (!iinfBox) throw new Error('HEIC dañado (falta la caja iinf)');
   const iinfVer = u8[iinfBox.dataStart];
   const iinfEntriesStart = iinfBox.dataStart + 4 + (iinfVer === 0 ? 2 : 4);
   const infes = parseBoxes(u8, iinfEntriesStart, iinfBox.end, true).boxes.filter((b) => b.type === 'infe');
@@ -63,14 +63,14 @@ function parseMeta(u8) {
   });
 
   const ilocBox = get('iloc');
-  if (!ilocBox) throw new Error('Corrupt HEIF (no iloc box)');
+  if (!ilocBox) throw new Error('HEIC dañado (falta la caja iloc)');
   const iloc = parseIloc(u8, ilocBox);
   return { top, meta, children, primary, iinfBox, iinfVer, infes, items, ilocBox, iloc, idat: get('idat'), iref: get('iref') };
 }
 
 function parseIloc(u8, box) {
   const v = u8[box.dataStart];
-  if (v > 2) throw new Error('Unsupported HEIF (iloc version)');
+  if (v > 2) throw new Error('HEIC no compatible (versión de iloc)');
   let p = box.dataStart + 4;
   const offSize = u8[p] >> 4;
   const lenSize = u8[p] & 15;
@@ -104,7 +104,7 @@ function parseIloc(u8, box) {
       p += lenSize;
       extents.push({ index, offset, length });
     }
-    if (p > box.end) throw new Error('Corrupt HEIF (iloc overflow)');
+    if (p > box.end) throw new Error('HEIC dañado (iloc desbordado)');
     entries.push({ id, cm, dri, base, extents });
   }
   return { version: v, offSize, lenSize, baseSize, idxSize, entries };
@@ -182,7 +182,7 @@ export function readHeifTiff(u8) {
 
 export function writeHeif(u8, tiff, { strip = true } = {}) {
   const m = parseMeta(u8);
-  if (findBox(m.top, 'moov')) throw new Error('HEIF image sequences are not supported');
+  if (findBox(m.top, 'moov')) throw new Error('Las secuencias de imágenes HEIC no son compatibles');
   const iloc = {
     ...m.iloc,
     entries: m.iloc.entries.map((e) => ({ ...e, extents: e.extents.map((x) => ({ ...x })) })),
@@ -297,7 +297,7 @@ export function writeHeif(u8, tiff, { strip = true } = {}) {
   for (const b of m.top) {
     if (u32(u8, b.start) === 0) {
       const size = b.end - b.start;
-      if (size > 0xffffffff) throw new Error('File too large');
+      if (size > 0xffffffff) throw new Error('El archivo es demasiado grande');
       out.set(be32(size), b.start);
     }
   }

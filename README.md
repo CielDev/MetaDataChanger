@@ -1,59 +1,35 @@
 # MetaDataChanger
 
-Change the **date, location and camera** of your photos and videos right in your browser, then download the edited file straight away. Works on phones and computers.
+Cambia la **fecha, la ubicación y el dispositivo** de tus fotos y vídeos desde el navegador y descarga el archivo editado al momento. Funciona en el móvil y en el ordenador.
 
-**Live site:** https://cieldev.github.io/MetaDataChanger/
+**Web:** https://cieldev.github.io/MetaDataChanger/
 
-## Features
+## Qué hace
 
-- **Private:** files never leave your device. Everything runs locally in JavaScript, with no uploads and no server.
-- **Smart defaults:** each file gets a date **2 days before its original capture date**, the location **Madrid, Spain**, and the device **Apple iPhone 12**.
-- **Formats:** JPEG, HEIC/HEIF, AVIF, PNG, WebP, MOV, MP4, M4V and 3GP. Other images your browser can open, such as GIF or BMP, are converted to JPEG.
-- **Lossless:** only the metadata is rewritten. Image pixels and video/audio streams stay byte-for-byte identical, and there's no re-encoding.
-- **Video friendly:** only the video header is read into memory, so large videos also work on phones.
-- **Full control:**
-  - Shift the date, or set an exact date.
-  - Override the date for each file.
-  - Pick a city or enter custom coordinates, with a time zone.
-  - Remove GPS entirely if you want.
-  - Choose a device preset or a custom make and model.
-- **Cleans leftovers:** old dates, places and camera info are removed from XMP, IPTC and comments, while unrelated data is kept (for example iPhone HDR gain-map info).
-- **Easy export:**
-  - Download each file on its own, or all of them as a ZIP. The ZIP entries carry the new date.
-  - On phones you can also *Save / Share* straight to Photos.
+- **Privado:** los archivos no salen de tu dispositivo. Todo se hace en el navegador, sin subir nada a ningún servidor.
+- **Valores por defecto:**
+  - Fecha: **2 días antes** de la fecha original de cada archivo.
+  - Ubicación: **Calle de Nicasio Gallego, 12 (Chamberí, Madrid)**, variando un poco el punto en cada archivo.
+  - Dispositivo: **Apple iPhone 15 Pro**.
+- **Formatos:** JPEG, HEIC/HEIF, AVIF, PNG, WebP, MOV, MP4, M4V y 3GP. Otras imágenes que el navegador pueda abrir (GIF, BMP…) se convierten a JPEG.
+- **Sin pérdida de calidad:** solo se cambian los metadatos. La imagen y el vídeo/audio quedan idénticos, sin recomprimir.
+- **Vídeos grandes:** solo se lee la cabecera del vídeo, así que también funciona con vídeos pesados en el móvil.
+- **Opciones:**
+  - Mover la fecha original o poner una fecha exacta, y cambiar la fecha de un archivo concreto.
+  - Elegir otra ciudad, poner coordenadas a mano o quitar el GPS.
+  - Elegir otro móvil o escribir marca y modelo.
+- **Limpieza:** borra fechas, lugares y datos de cámara antiguos de XMP, IPTC y comentarios, y deja el resto (por ejemplo, la información HDR del iPhone).
+- **Descarga:** archivo por archivo o todos en un ZIP. En el móvil también puedes guardarlos directamente en Fotos con "Guardar / Compartir".
 
-### What gets written
+## Probarlo en local
 
-| | Photos (EXIF) | Videos (QuickTime) |
-|---|---|---|
-| Date | DateTimeOriginal, CreateDate, ModifyDate, OffsetTime*, GPS date/time | mvhd/tkhd/mdhd times, `com.apple.quicktime.creationdate`, `©day` |
-| Location | GPS latitude/longitude/altitude | `com.apple.quicktime.location.ISO6709`, `©xyz` |
-| Device | Make, Model, Software, Lens info, focal length, aperture | `com.apple.quicktime.make/model/software`, `©mak/©mod/©swr` |
-
-## Run locally
-
-It's a static site with no build step:
+Es una web estática, no hace falta compilar nada:
 
 ```bash
-npm start        # serves the folder on http://localhost:8080
-npm test         # runs the test suite (Node 20+)
+npm start        # abre la carpeta en http://localhost:8080
+npm test         # ejecuta los tests (Node 20+)
 ```
 
-## Project layout
-
-```
-index.html, css/style.css    UI
-js/app.js                    UI logic
-js/lib/                      metadata engine (no dependencies)
-  exif.js                    EXIF/TIFF reader & writer
-  jpeg.js png.js webp.js     image containers
-  heif.js                    HEIC / AVIF
-  mp4.js bmff.js             MP4 / MOV
-  xmp.js                     XMP cleaner
-  zip.js                     ZIP export
-tests/                       Node tests + small fixtures
-```
-
-## License
+## Licencia
 
 MIT
